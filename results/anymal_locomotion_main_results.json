@@ -1,0 +1,24 @@
+{
+  "benchmark": "ANYmal-D Quadruped Locomotion (13 Procedural 3D Trimesh Terrains)",
+  "simulation": "Isaac Lab (GPU-parallel PhysX)",
+  "train_pool_size": 104000,
+  "held_out_routes": 2080,
+  "parallel_envs": 4096,
+  "ppo_updates": 5000,
+  "seeds": 4,
+  "dispersion": "mean +/- sample std across 4 paired seeds",
+  "methods": [
+    {"method": "Uniform", "held_out_success_pct": 57.6, "std_pct": 3.9, "clean_success_pct": 56.5, "clean_std_pct": 3.6, "auc": 0.435},
+    {"method": "PLR", "held_out_success_pct": 57.3, "std_pct": 4.6, "clean_success_pct": 55.8, "clean_std_pct": 4.5, "auc": 0.435},
+    {"method": "SGS-default", "held_out_success_pct": 62.8, "std_pct": 7.2, "clean_success_pct": 60.0, "clean_std_pct": 6.5, "auc": 0.477},
+    {"method": "SGS", "held_out_success_pct": 63.3, "std_pct": 3.3, "clean_success_pct": 62.0, "clean_std_pct": 3.3, "auc": 0.470},
+    {"method": "Grid-SGS", "held_out_success_pct": 58.4, "std_pct": 5.0, "clean_success_pct": 56.9, "clean_std_pct": 4.9, "auc": 0.463},
+    {"method": "kNN-SGS", "held_out_success_pct": 58.3, "std_pct": 4.2, "clean_success_pct": 56.9, "clean_std_pct": 3.8, "auc": 0.464},
+    {"method": "GIST-Opt", "held_out_success_pct": 73.6, "std_pct": 1.9, "clean_success_pct": 63.6, "clean_std_pct": 15.4, "auc": 0.585},
+    {"method": "GIST", "held_out_success_pct": 75.2, "std_pct": 1.9, "clean_success_pct": 72.4, "clean_std_pct": 3.7, "auc": 0.598}
+  ],
+  "notes": [
+    "All results are conducted in simulation.",
+    "GIST outperforms the strongest non-neural baseline (SGS) by +11.9 percentage points and exceeds all non-neural baselines' final held-out success by 2,000 PPO updates."
+  ]
+}
