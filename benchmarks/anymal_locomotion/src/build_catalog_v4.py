@@ -13,23 +13,21 @@ import hashlib
 import heapq
 import json
 import math
-import os
 from pathlib import Path
-import sys
 import time
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
 EXP_ROOT = HERE.parent
-REPO_SRC = EXP_ROOT.parent.parent / "src"
-sys.path.insert(0, str(HERE))
-if REPO_SRC.is_dir():
-    sys.path.insert(0, str(REPO_SRC))
-
 from trimesh_terrains import TERRAIN_NAMES, TILE_SIZE, HALF_WIDTH, terrain_arrays, build_terrain_mesh
-from build_catalog import TERRAIN_PRIM, FOOT_SAMPLES, BASE_RING
-from gist_baselines.base import build_fourier_features, TaskPool
-from gist_baselines.grid import compute_sparse_cell_ids
+TERRAIN_PRIM = "/World/SGSTerrainCatalog"
+FOOT_LOCAL = np.array([[0.507, 0.318], [-0.507, 0.318], [0.507, -0.318], [-0.507, -0.318]], dtype=np.float32)
+TOE_OFFSETS = np.array([[0.0, 0.0], [0.030, 0.0], [-0.030, 0.0], [0.0, 0.030], [0.0, -0.030]], dtype=np.float32)
+FOOT_SAMPLES = (FOOT_LOCAL[:, None, :] + TOE_OFFSETS[None, :, :]).reshape(-1, 2)
+BASE_RING = np.array(
+    [[x, y] for x in np.linspace(-0.58, 0.58, 9) for y in np.linspace(-0.40, 0.40, 7)],
+    dtype=np.float32,
+)  # 63 points, spacing <= 0.145m < 0.20m wall thickness -> zero wall slip-through!
 
 TERRAIN_SET = "v6"
 
@@ -938,23 +936,15 @@ def main():
     one_hot[np.arange(n), kinds] = 1.0
     cont = np.column_stack([levels.astype(np.float64), sx, sy, gx, gy, hdist, dz, syaw, yaw_err])
     raw_feat = np.column_stack([one_hot, cont]).astype(np.float64)
-    cont_enc, _ = build_fourier_features(cont, periodic_dims=(7, 8), freqs=(1.0, 2.0))
-    model_feat = np.ascontiguousarray(np.column_stack([one_hot.astype(np.float32), cont_enc]), dtype=np.float32)
-
     bounds = tuple([(-0.01, 1.01)] * 13 + [
         (-0.5, 9.5), (-5.0, 5.0), (-5.0, 5.0), (-5.0, 5.0), (-5.0, 5.0),
         (0.0, 14.5), (-2.5, 2.5), (-math.pi, math.pi), (-math.pi, math.pi),
     ])
-    pool = TaskPool(raw_features=raw_feat, features=model_feat, bounds=bounds, periodic_dims=(20, 21))
-    grid_bins = tuple([2] * 13 + [5, 2, 2, 2, 2, 4, 3, 2, 2])
-    _, occ, _, _ = compute_sparse_cell_ids(pool, tuple(range(22)), grid_bins)
-
     np.save(out / "train_tasks.npy", train_arr)
     np.save(out / "holdout_tasks.npy", holdout_arr)
     np.save(out / "train_is_easy.npy", easy_arr)
     np.save(out / "train_tier.npy", tier_arr)
     np.save(out / "raw_features.npy", raw_feat.astype(np.float32))
-    np.save(out / "model_features.npy", model_feat)
     (out / "strict_routes.json").write_text(json.dumps(strict_routes, indent=2) + "\n")
 
     ho_dist = np.hypot(holdout_arr[:, 5] - holdout_arr[:, 1], holdout_arr[:, 6] - holdout_arr[:, 2])
@@ -985,9 +975,8 @@ def main():
         per_terrain_hard_distance_bins=per_terrain_hard_bins,
         per_terrain_holdout_region_pairs=ho_reg_pair_counts,
         endpoint_overlap=0,
-        raw_dim=int(raw_feat.shape[1]), model_dim=int(model_feat.shape[1]),
+        raw_dim=int(raw_feat.shape[1]),
         bounds=[list(b) for b in bounds], periodic_dims=[20, 21],
-        grid_bins=list(grid_bins), grid_n_active=int(len(occ)),
         train_sha256=hashlib.sha256(train_arr.tobytes()).hexdigest(),
         holdout_sha256=hashlib.sha256(holdout_arr.tobytes()).hexdigest(),
         strict_sha256=hashlib.sha256((out / "strict_routes.json").read_bytes()).hexdigest(),
@@ -1001,7 +990,7 @@ def main():
     for nm, bs in per_terrain_hard_bins.items():
         print(f"  {nm:16s}: min={bs['min_m']:.2f}m p25={bs['p25_m']:.2f}m med={bs['med_m']:.2f}m "
               f"[1.0-2.6m]={bs['bin_1p0_2p6m']:4d} [2.6-4.0m]={bs['bin_2p6_4p0m']:4d} [>=4.0m]={bs['bin_ge_4p0m']:4d}", flush=True)
-    os._exit(0)
+    _app.close()
 
 
 if __name__ == "__main__":

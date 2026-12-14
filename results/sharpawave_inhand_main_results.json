@@ -9,26 +9,28 @@
     "planar_spin"
   ],
   "train_pool_size": 1000000,
-  "held_out_tasks": 5120,
+  "held_out_tasks": 1280,
+  "grasps_per_task": 4,
+  "held_out_episodes": 5120,
   "ppo_updates": 10000,
   "seeds": 3,
   "dispersion": "mean +/- sample std across 3 seeds",
   "methods": [
     {"method": "Uniform", "macro_success_pct": 39.0, "std_pct": 4.0, "auc": 0.284},
     {"method": "PLR", "macro_success_pct": 36.7, "std_pct": 2.1, "auc": 0.285},
-    {"method": "SGS-default", "macro_success_pct": 34.8, "std_pct": 6.3, "auc": 0.256},
+    {"method": "SGS-default", "macro_success_pct": 34.7, "std_pct": 6.3, "auc": 0.256},
     {"method": "SGS", "macro_success_pct": 37.4, "std_pct": 4.1, "auc": 0.256},
     {"method": "Grid-SGS", "macro_success_pct": 37.1, "std_pct": 1.1, "auc": 0.258},
-    {"method": "kNN-SGS", "macro_success_pct": 41.4, "std_pct": 0.3, "auc": 0.309},
+    {"method": "kNN-SGS", "macro_success_pct": 41.3, "std_pct": 0.3, "auc": 0.309},
     {"method": "GIST-Opt", "macro_success_pct": 40.8, "std_pct": 5.2, "auc": 0.297},
     {"method": "GIST", "macro_success_pct": 45.8, "std_pct": 0.7, "auc": 0.324}
   ],
   "highlights": {
     "gain_over_strongest_non_neural_pp": 4.4,
     "fingertip_lift_gain_over_knn_sgs_pp": 18.4,
-    "polyhedron_reorientation_gain_over_knn_sgs_pp": 9.3
+    "polyhedron_reorientation_gain_over_knn_sgs_pp": 9.2
   },
   "notes": [
-    "All results are conducted in simulation."
+    "Gains use unrounded means before rounding to 0.1 percentage points."
   ]
 }

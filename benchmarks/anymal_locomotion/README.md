@@ -1,37 +1,36 @@
-# ANYmal-D 13-Terrain Quadruped Locomotion Benchmark
+# ANYmal-D locomotion
 
-Simulated in Isaac Lab across **13 procedural 3D triangle-mesh terrain families** (`gap`, `pit`, `radial_beam`, `stairs`, `parallel_box`, `balance_beam`, `stepping_stones`, `jump_box`, `maze`, `contour`, `islands`, `climb_box`, `inverted_slope`), with **104,000** training task configurations (`260` tiles of `10m x 10m`) and **2,080** disjoint held-out full-crossing routes (`160` per family).
+A quadruped must reach a goal on one of 13 terrain families. The scene contains two terrain seeds and ten difficulty levels per family, for 260 tiles. Each 10 m × 10 m tile contributes 400 training routes and eight held-out crossings. Train and holdout endpoints are disjoint.
 
-## Source Files
+[Watch the terrain clips](https://gist-rl.github.io/#anymal) · [View aggregate results](../../results/anymal_locomotion_main_results.json)
 
-| Component | Files |
-| :--- | :--- |
-| Procedural 3D Trimesh terrains | [trimesh_terrains.py](src/trimesh_terrains.py) |
-| Task catalog builder (`104,000` train + `2,080` held-out) | [build_catalog_v4.py](src/build_catalog_v4.py), [build_catalog.py](src/build_catalog.py) |
-| Isaac Lab batched physics scene, observations & rewards | [trimesh_scene.py](src/trimesh_scene.py), [navigation.py](src/navigation.py) |
-| PPO trainer (public non-neural baselines) | [ppo_smoke.py](src/ppo_smoke.py), [trimesh_train.py](src/trimesh_train.py) |
-| Deterministic 2,080-route evaluation & gait diagnostics | [eval_haa_full.py](src/eval_haa_full.py), [eval_common_panel.py](src/eval_common_panel.py), [diagnostics.py](src/diagnostics.py), [gait_observables_v1.py](src/gait_observables_v1.py) |
+## Build the catalog
 
-## Usage (Isaac Lab GPU Environment)
+Run from this directory in a GPU-enabled Isaac Lab environment with the ANYmal-D assets, Warp, NumPy, SciPy and trimesh. The scene uses the first visible CUDA device.
 
 ```bash
-# 1. Build the frozen 260-tile v6 task catalog (104,000 train + 2,080 held-out routes)
-python benchmarks/anymal_locomotion/src/build_catalog_v4.py
-
-# 2. Train a public baseline (--method: uniform, plr, tabular_sgs_default, tabular_sgs_sharp, grid_sgs, knn_sgs)
-python benchmarks/anymal_locomotion/src/trimesh_train.py \
-  --catalog benchmarks/anymal_locomotion/catalog_v4 \
-  --method tabular_sgs_sharp \
-  --seed 73205 \
-  --updates 5000 \
-  --num-envs 4096 \
-  --recipe recipe-13t-v6-agile \
-  --out runs/s73205/tabular_sgs_sharp
-
-# 3. Deterministic 2,080-route held-out evaluation
-python benchmarks/anymal_locomotion/src/eval_haa_full.py \
-  --catalog benchmarks/anymal_locomotion/catalog_v4 \
-  --checkpoint runs/s73205/tabular_sgs_sharp/checkpoint-5000.pt \
-  --panel-mode catalog_holdout \
-  --out runs/s73205/tabular_sgs_sharp/eval_u5000
+python src/build_catalog_v4.py
 ```
+
+[Terrain generation](src/trimesh_terrains.py) produces the collision meshes. The [catalog builder](src/build_catalog_v4.py) uses GPU ray casting to check foot and base clearance. It writes the route banks, training tiers, raw task descriptors, maze distance fields, and a hash manifest to `catalog_v4/`.
+
+Each route stores the tile index, start position, start yaw and goal position. Positions are in meters and yaw is in radians. The training tiers contain 40 easy, 140 bridge and 220 full-crossing routes per tile. The 2,080 evaluation routes all require a full crossing.
+
+## Evaluate a controller
+
+Run the following in an Isaac Lab process launched from this directory. Launch Kit before importing simulator modules. Supply a callable `controller` that takes the batched observation tensor and returns 12 joint commands per row.
+
+```python
+from pathlib import Path
+import sys
+sys.path.insert(0, "src")
+
+from trimesh_scene import TrimeshBatchedScene
+from evaluate import evaluate_holdout
+
+world = TrimeshBatchedScene(Path("catalog_v4"), num_envs=2080)
+labels = evaluate_holdout(world, controller)
+success_rate = (labels == 1).mean()
+```
+
+[Evaluation](src/evaluate.py) records the first terminal outcome of each route. Label 1 is stable arrival, 2 is a drop, 3 is a base collision and 4 is timeout. The [scene](src/trimesh_scene.py) computes observations and rewards, and the [arrival predicate](src/diagnostics.py) checks body orientation, motion, foot support and contact. [Gait diagnostics](src/gait_observables_v1.py) provide additional trajectory measurements.

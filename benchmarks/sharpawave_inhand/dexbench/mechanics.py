@@ -456,7 +456,7 @@ class SharpaV3Mechanics:
         spin_hold_next = torch.where(spin_fail, 0.0, spin_hold_pot)
         shaping = torch.where(
             spin,
-            spin_goal_shaping + 4.0 * (s.PPO_GAMMA * spin_hold_next - self._potential),
+            spin_goal_shaping + 4.0 * (s.SHAPING_DISCOUNT * spin_hold_next - self._potential),
             torch.where(reorient, 20.0, 22.0) * (potential - self._potential),
         )
         self._potential.copy_(torch.where(active, torch.where(spin, spin_hold_next, potential), self._potential))

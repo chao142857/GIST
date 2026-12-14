@@ -15,7 +15,7 @@ from . import specs as s
 from .mechanics import (
     SHARED_COLUMN_INDEX, TASK_COLUMN_INDEX, SharpaV3Mechanics, quat_to_rotmat, rotation_6d,
 )
-from .ppo_multitask import build_unified_observation
+from .observations import build_unified_observation
 
 _SLOT_KEYS = ("poly", "planar", "axial", "translate", "lift")
 _OBJECT_NAMES = ("Poly", "Planar", "Axial", "Translate", "Lift")
@@ -213,10 +213,8 @@ def _isaac_env_classes():
             self.pool_ids = torch.full_like(self.task_id, -1)
             self.enabled = torch.zeros_like(self.task_id, dtype=torch.bool)
             self.episodes = []
-            self._plr_td_sum = torch.zeros(self.num_envs, **opts)
-            self._plr_td_count = torch.zeros_like(self._plr_td_sum)
             self.step_pool_ids = None
-            self._tasks = self._fixed_ids = self.sampler = self.router = None
+            self._tasks = self._fixed_ids = None
             self._evaluation = False
             self._evaluation_grasp_ids = None
 
@@ -273,18 +271,13 @@ def _isaac_env_classes():
             self.scene.sensors["hand_objects"] = self.vector_contact
             self.scene.filter_collisions()
 
-        def assign(self, tasks, *, sampler=None, router=None, fixed_ids=None, evaluation=False,
+        def assign(self, tasks, *, fixed_ids, evaluation=False,
                    evaluation_grasp_ids=None):
             rows = _task_array(tasks)
-            if (fixed_ids is None) == (router is None):
-                raise ValueError("Provide fixed_ids or a budget router")
-            if router is not None and sampler is None:
-                raise ValueError("A budget router needs a sampler")
-            if fixed_ids is not None:
-                fixed_ids = np.asarray(fixed_ids, dtype=np.int64).copy()
-                if fixed_ids.shape != (self.num_envs,):
-                    raise ValueError("fixed_ids must have one entry per environment")
-                self._check_assignment(np.arange(self.num_envs), fixed_ids, rows)
+            fixed_ids = np.asarray(fixed_ids, dtype=np.int64).copy()
+            if fixed_ids.shape != (self.num_envs,):
+                raise ValueError("fixed_ids must have one entry per environment")
+            self._check_assignment(np.arange(self.num_envs), fixed_ids, rows)
             if evaluation_grasp_ids is not None:
                 evaluation_grasp_ids = np.asarray(evaluation_grasp_ids)
                 if not evaluation or evaluation_grasp_ids.shape != (self.num_envs,) or not np.isin(
@@ -293,7 +286,6 @@ def _isaac_env_classes():
                     raise ValueError("Expected one grasp bank index per evaluation slot")
                 evaluation_grasp_ids = evaluation_grasp_ids.astype(np.int64, copy=True)
             self._tasks, self._fixed_ids = rows, fixed_ids
-            self.sampler, self.router = sampler, router
             self._evaluation, self._evaluation_grasp_ids = evaluation, evaluation_grasp_ids
             self.episodes.clear()
 
@@ -342,19 +334,12 @@ def _isaac_env_classes():
             half = 0.5 * s.TARGET_BOX_FRAC * self.q_span
             return torch.maximum(ref_q - half, self.q_lo), torch.minimum(ref_q + half, self.q_hi)
 
-        def _reset_idx(self, env_ids, *, defer_plr_reset=False):
+        def _reset_idx(self, env_ids):
             if self._tasks is None:
                 raise RuntimeError("Assign tasks before resetting SharpaDexBench-V2")
             super()._reset_idx(env_ids)
-            if not defer_plr_reset:
-                self._plr_td_sum[env_ids] = 0
-                self._plr_td_count[env_ids] = 0
             slots = env_ids.cpu().numpy()
-            if self.router is None:
-                row_ids = self._fixed_ids[slots]
-            else:
-                row_ids = np.asarray(self.router.assign_env_tasks(slots, self.sampler), dtype=np.int64)
-                self._check_assignment(slots, row_ids, self._tasks)
+            row_ids = self._fixed_ids[slots]
             enabled = row_ids >= 0
             rows = self._tasks[row_ids.clip(min=0)].copy()
             rows[~enabled] = 0
@@ -554,7 +539,7 @@ def _isaac_env_classes():
                     )
                 if self._evaluation:
                     self._fixed_ids[done_ids.cpu().numpy()] = -1
-                self._reset_idx(done_ids, defer_plr_reset=True)
+                self._reset_idx(done_ids)
                 self.scene.write_data_to_sim()
                 self.sim.forward()
             self.obs_buf = self._get_observations()
@@ -606,7 +591,7 @@ def _evaluate_outcomes(env, tasks, controller, *, grasp_id=0):
     result = np.empty((len(tasks), len(s.OUTCOME_COLUMNS)), dtype=np.float32)
     finite = torch.ones((), dtype=torch.bool, device=env.device)
     peak = torch.zeros(s.NUM_TASKS, device=env.device)
-    saved_assignment = (env._tasks, env._fixed_ids, env.sampler, env.router, env._evaluation, env._evaluation_grasp_ids)
+    saved_assignment = (env._tasks, env._fixed_ids, env._evaluation, env._evaluation_grasp_ids)
     saved_episodes = env.episodes.copy()
     grasp_by_slot = np.full(env.num_envs, grasp_id, dtype=np.int64)
     try:
@@ -631,7 +616,7 @@ def _evaluate_outcomes(env, tasks, controller, *, grasp_id=0):
             if pending:
                 raise RuntimeError(f"{pending} evaluation episodes have no recorded outcome")
     finally:
-        (env._tasks, env._fixed_ids, env.sampler, env.router, env._evaluation, env._evaluation_grasp_ids) = saved_assignment
+        (env._tasks, env._fixed_ids, env._evaluation, env._evaluation_grasp_ids) = saved_assignment
         env.episodes[:] = saved_episodes
     return result, bool(finite), peak.cpu().numpy()
 
@@ -678,13 +663,13 @@ def _evaluation_metrics(tasks, outcomes, finite, peak):
     }
 
 
-def evaluate_multitask_v3(env, ppo, tasks):
+def evaluate_multitask_v3(env, controller, tasks):
     """Measure task and tier success with deterministic bank grasp 0."""
     rows = _task_array(tasks)
-    return _evaluation_metrics(rows, *_evaluate_outcomes(env, rows, ppo.act))
+    return _evaluation_metrics(rows, *_evaluate_outcomes(env, rows, controller))
 
 
-def evaluate_multitask_paired_v2(env, ppo, holdout_tasks, grasp_ids=(0, 2, 4, 6)):
+def evaluate_multitask_paired_v2(env, controller, holdout_tasks, grasp_ids=(0, 2, 4, 6)):
     """Return metrics and float32 outcomes in original catalog and grasp order."""
     rows = _task_array(holdout_tasks)
     if not np.all(rows[:, SHARED_COLUMN_INDEX["tier_id"]] == s.TIER_HARD):
@@ -693,7 +678,7 @@ def evaluate_multitask_paired_v2(env, ppo, holdout_tasks, grasp_ids=(0, 2, 4, 6)
     if not grasp_ids or len(set(grasp_ids)) != len(grasp_ids) or any(not 0 <= g < s.GRASP_VARIANTS for g in grasp_ids):
         raise ValueError("Expected distinct grasp bank indices in [0, 7]")
 
-    passes = [_evaluate_outcomes(env, rows, ppo.act, grasp_id=grasp) for grasp in grasp_ids]
+    passes = [_evaluate_outcomes(env, rows, controller, grasp_id=grasp) for grasp in grasp_ids]
     values, finite, peaks = zip(*passes)
     outcomes = np.stack(values, axis=1)
     metrics = _evaluation_metrics(rows, outcomes, all(finite), np.maximum.reduce(peaks))

@@ -29,3 +29,11 @@ data/
 *.egg-info/
 build/
 dist/
+
+# Locally generated task catalogs and simulator assets
+benchmarks/anymal_locomotion/catalog_v4/
+benchmarks/sharpawave_inhand/catalog_v3*/
+benchmarks/sharpawave_inhand/assets_v3/
+benchmarks/franka_nut_threading/assets/Factory/
+benchmarks/franka_nut_threading/assets/collision/
+benchmarks/franka_nut_threading/pools/

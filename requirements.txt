@@ -1,0 +1,5 @@
+# CPU checks only. Use the simulator's own Python environment for GPU runs.
+numpy>=1.24
+scipy>=1.10
+torch>=2.6
+trimesh>=4.0

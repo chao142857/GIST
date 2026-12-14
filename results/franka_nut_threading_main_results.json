@@ -1,0 +1,100 @@
+{
+  "benchmark": "Franka nut threading",
+  "simulation": "Isaac Lab (GPU-parallel PhysX)",
+  "train_pool_sizes": [
+    32768,
+    1000000,
+    4000000
+  ],
+  "held_out_tasks": 3456,
+  "ppo_updates": 5000,
+  "seeds": 3,
+  "dispersion": "mean and sample standard deviation across three seeds",
+  "methods": [
+    {
+      "method": "Uniform",
+      "held_out_success_pct": [
+        5,
+        1.8,
+        3.3
+      ],
+      "std_pct": [
+        7.8,
+        1.8,
+        0.8
+      ]
+    },
+    {
+      "method": "SGS",
+      "held_out_success_pct": [
+        34.3,
+        29.3,
+        2
+      ],
+      "std_pct": [
+        12.1,
+        2.2,
+        1.9
+      ]
+    },
+    {
+      "method": "kNN-SGS",
+      "held_out_success_pct": [
+        9.5,
+        21,
+        21.1
+      ],
+      "std_pct": [
+        3.3,
+        9.7,
+        13.0
+      ]
+    },
+    {
+      "method": "Grid-SGS",
+      "held_out_success_pct": [
+        34.8,
+        35.5,
+        31.1
+      ],
+      "std_pct": [
+        16.6,
+        3.6,
+        6.9
+      ]
+    },
+    {
+      "method": "GIST",
+      "held_out_success_pct": [
+        35.9,
+        46.5,
+        54.6
+      ],
+      "std_pct": [
+        4.8,
+        24.7,
+        12.3
+      ]
+    },
+    {
+      "method": "GIST-Opt",
+      "held_out_success_pct": [
+        24.2,
+        39.6,
+        43.5
+      ],
+      "std_pct": [
+        5.7,
+        6.1,
+        13.0
+      ]
+    }
+  ],
+  "counts_only_replay_4m": {
+    "checkpoint_updates": 6000,
+    "seeds": 3,
+    "sgs_squared_error": 0.0608,
+    "gist_squared_error": 0.0071,
+    "gist_auroc": 0.943
+  }
+}

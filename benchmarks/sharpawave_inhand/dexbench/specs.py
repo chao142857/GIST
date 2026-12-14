@@ -20,7 +20,7 @@ EPISODE_SECONDS = 8.0
 EPISODE_STEPS = int(round(EPISODE_SECONDS * CONTROL_HZ))  # 480 steps
 GRAVITY = 9.81
 CONTACT_FORCE_THRESHOLD_N = 0.05
-PPO_GAMMA = 0.99
+SHAPING_DISCOUNT = 0.99
 
 # SharpaWave 22-DoF Hand Constants
 SHARPA_ROOT = Path(os.environ.get("SHARPA_ROOT", Path.home() / "code/library/sharpa-urdf-usd-xml"))
@@ -98,17 +98,6 @@ TRAIN_SPLIT_COUNTS_1M = (200_000, 200_000, 200_000, 200_000, 200_000)
 CAL_PER_TASK = 128        # 5 * 128 = 640 calibration tasks (32 Easy + 48 Bridge + 48 Hard per task)
 CAL_TIER_COUNTS = (32, 48, 48)
 HOLDOUT_PER_TASK = 256    # 5 * 256 = 1,280 sealed Hard holdout tasks
-
-# Public Baseline Curriculum Methods
-ORDERED_METHODS = (
-    "uniform",
-    "plr",
-    "tabular_sgs_default",
-    "tabular_sgs_sharp",
-    "grid_sgs",
-    "knn_sgs",
-)
-GPU_METHODS = frozenset({"knn_sgs"})
 
 # Symmetry Group IDs
 SYM_TRIVIAL_1 = 0    # |G| = 1  (No rotational symmetry, covering angle = pi)

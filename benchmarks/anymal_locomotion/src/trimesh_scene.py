@@ -1,12 +1,4 @@
-"""Batched Isaac Lab GPU scene for the 260-tile 1:1 3D Trimesh 13-terrain benchmark.
-
-Uses the verified recipe-13t-v3 locomotion physics & reward:
-- terrain_friction = 1.0 (PhysX static & dynamic)
-- smooth rational penalty saturation M = 0.095 (zero saturation cliff, V_alive > -50)
-- potential-based signed progress reward (first 500 updates, zero oscillation arbitrage)
-- vertical foot contact F_z > 15 N, >= 3 stance feet, zero non-foot contact arrival
-- goal_height_tolerance = 0.15 m, 3.0s (150-tick) hold for success, 20.0s (1000-tick) limit
-"""
+"""ANYmal-D batched simulation on 260 procedural triangle meshes."""
 from __future__ import annotations
 
 import hashlib
@@ -59,7 +51,7 @@ def tile_origins() -> np.ndarray:
 
 
 class TrimeshBatchedScene:
-    def __init__(self, catalog_dir: Path, num_envs: int, *, terrain_friction: float = 1.0, max_episode_steps: int = 1000, haa_target_map: str = "none", haa_limit_pen_weight: float = 0.0, haa_soft_factor: float = 0.95, scan_offset_x: float = 0.0, scan_size: tuple[float, float] = (1.6, 1.0), void_mode: str = "legacy_neg"):
+    def __init__(self, catalog_dir: Path, num_envs: int, *, terrain_friction: float = 1.0, max_episode_steps: int = 1000, haa_target_map: str = "none", haa_limit_pen_weight: float = 0.25, haa_soft_factor: float = 0.95, scan_offset_x: float = 0.35, scan_size: tuple[float, float] = (2.2, 1.4), void_mode: str = "drop_pos"):
         import torch
         import omni.usd
         from pxr import Gf, Sdf, UsdGeom, UsdPhysics, Vt
@@ -113,7 +105,7 @@ class TrimeshBatchedScene:
             offset += len(v)
         collision_sha = hashlib.sha256("".join(ghashes).encode()).hexdigest()
         assert collision_sha == meta["collision_sha256"], (
-            f"Collision mesh hash mismatch! built={collision_sha} catalog={meta[collision_sha256]}"
+            f"Collision mesh hash mismatch! built={collision_sha} catalog={meta['collision_sha256']}"
         )
         vertices = np.concatenate(all_v, axis=0)
         indices = np.concatenate(all_f, axis=0)
@@ -439,9 +431,9 @@ class TrimeshBatchedScene:
         heading_err = torch.atan2(gy_yaw, gx_yaw)
         return d_pot, heading_err, cy, sy
 
-    def step(self, action, *, training_iteration: int = 0, recipe: str = "recipe-13t-v3", fwd_mode: str = "first500"):
+    def step(self, action, *, training_iteration: int = 0):
         torch = self.torch
-        cfg = nav.get_recipe(recipe)
+        cfg = nav.TASK
         is_v5 = (cfg.get("family") == "v5_upright")
         if is_v5:
             d_pot_before, herr_before, _, _ = TrimeshBatchedScene._nav_potential_and_heading(
@@ -675,13 +667,13 @@ class TrimeshBatchedScene:
         self.last_reward.copy_(terms)
         self.prev_dist.copy_(dist)
 
-        weights = terms.new_tensor(nav.reward_weights(training_iteration, fwd_mode=fwd_mode, recipe=recipe))
+        weights = terms.new_tensor(nav.reward_weights(training_iteration))
         weighted = terms * weights
         reg_idx = (2, 3, 4, 5, 7, 8, 9)
         m_cap = float(cfg["reg_soft_cap"])
         cap_mode = cfg.get("reg_cap_mode", "hyperbolic")
 
-        # Extra gait-quality penalties (zero for recipe-13t-v3!)
+        # Additional gait penalties.
         dof_acc_w = float(cfg.get("dof_acc_w", 0.0))
         ang_vel_xy_w = float(cfg.get("ang_vel_xy_w", 0.0))
         heading_w = float(cfg.get("heading_w", 0.0))

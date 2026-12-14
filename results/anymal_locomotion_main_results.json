@@ -8,7 +8,7 @@
   "seeds": 4,
   "dispersion": "mean +/- sample std across 4 paired seeds",
   "methods": [
-    {"method": "Uniform", "held_out_success_pct": 57.6, "std_pct": 3.9, "clean_success_pct": 56.5, "clean_std_pct": 3.6, "auc": 0.435},
+    {"method": "Uniform", "held_out_success_pct": 57.6, "std_pct": 3.9, "clean_success_pct": 56.5, "clean_std_pct": 3.6, "auc": 0.434},
     {"method": "PLR", "held_out_success_pct": 57.3, "std_pct": 4.6, "clean_success_pct": 55.8, "clean_std_pct": 4.5, "auc": 0.435},
     {"method": "SGS-default", "held_out_success_pct": 62.8, "std_pct": 7.2, "clean_success_pct": 60.0, "clean_std_pct": 6.5, "auc": 0.477},
     {"method": "SGS", "held_out_success_pct": 63.3, "std_pct": 3.3, "clean_success_pct": 62.0, "clean_std_pct": 3.3, "auc": 0.470},

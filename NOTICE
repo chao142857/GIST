@@ -1,4 +1,4 @@
-nSGS (formerly Legged Robot Learning)
+GIST (formerly nSGS and Legged Robot Learning)
 Copyright (c) 2026 chao142857.
 
 Original research implementations, experiment protocols and results are distributed
@@ -12,10 +12,9 @@ are not redistributed or covered by the license of this research collection.
 
 SGS is Success Guided Sampling by Octi Zhang, Mateo Guaman Castro, Patrick Yin,
 Ignacio Dagnino, Abhishek Gupta, Rosario Scalise and Byron Boots,
-A Balanced Data Diet, arXiv:2610.12465v1 (2026). This repository provides local
-implementations, lifecycle adaptations and controlled experiments, not invention
-of the underlying SGS method. No paper text or figures are redistributed.
+A Balanced Data Diet, arXiv:2610.12465v1 (2026). This release includes SGS
+as a comparison in the results. No SGS implementation is included.
 
-Publication adaptations: historical machine paths replaced by explicit external
-inputs; asset loading made opt-in; new launchers and documentation added.
-Migration source hashes are recorded in docs/source-map.json; historical mappings remain in archived commits.
+The public benchmark sources separate environment definitions and scoring
+from training and curriculum methods. The README figure and demo preview
+are derived from this project's own website.
