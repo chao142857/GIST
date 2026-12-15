@@ -88,6 +88,8 @@ These tests cover terrain meshes, stable arrival, hand catalog splits, observati
 
 ## Acknowledgements
 
+This work was supported by the National Natural Science Foundation of China (Grant No. 52675344).
+
 The computations in this paper were supported by Tongji University Intelligent Computing Center.
 
 ## License
