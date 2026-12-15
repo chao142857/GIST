@@ -5,7 +5,7 @@
 Chao Tang · Lijun Liu · Kaihua Tang · Donghua Zhao<sup>†</sup> · Xian-Sheng Hua<br>
 Tongji University, Shanghai, China · <sup>†</sup> Corresponding author
 
-[Project website](https://gist-rl.github.io/) · [Interactive results](https://gist-rl.github.io/#results) · [Evidence](https://gist-rl.github.io/?audit=counts#evidence) · [Simulation clips](https://gist-rl.github.io/#clips)
+[Paper (arXiv:2612.22333)](https://arxiv.org/abs/2612.22333) · [Project website](https://gist-rl.github.io/) · [Interactive results](https://gist-rl.github.io/#results) · [Evidence](https://gist-rl.github.io/?audit=counts#evidence) · [Simulation clips](https://gist-rl.github.io/#clips)
 
 [![ANYmal-D climbing stairs and crossing a gap alongside SharpaWave spinning a pen and turning a cube](assets/demos/gallery.webp)](https://gist-rl.github.io/#clips)
 
