@@ -7,7 +7,7 @@ Tongji University, Shanghai, China · <sup>†</sup> Corresponding author
 
 [Paper (arXiv:2612.22333)](https://arxiv.org/abs/2612.22333) · [Project website](https://gist-rl.github.io/) · [Interactive results](https://gist-rl.github.io/#results) · [Evidence](https://gist-rl.github.io/?audit=counts#evidence) · [Film](https://gist-rl.github.io/#film) · [Simulation clips](https://gist-rl.github.io/#clips)
 
-[![Watch GIST in motion. ANYmal-D crosses a narrow beam, SharpaWave turns a cube and Franka assembles a gear.](assets/demos/gallery.webp)](https://gist-rl.github.io/#film)
+[![Watch the film. ANYmal-D crosses a narrow beam, SharpaWave turns a cube and Franka assembles a gear.](assets/demos/gallery.webp)](https://gist-rl.github.io/#film)
 
 When a robot learns to cross one gap, what does that tell us about the next gap? **GIST** uses task descriptions and recent outcomes to estimate the probability of success across related tasks, including ones the robot has yet to try. A curriculum can then use those estimates to choose what to practice.
 
@@ -55,7 +55,7 @@ In a separate [counts-only replay](https://gist-rl.github.io/?audit=counts#evide
 
 ## Simulation demos
 
-[Watch the film (1:34)](https://gist-rl.github.io/#film) or [browse all 21 clips](https://gist-rl.github.io/#clips). The film illustrates how GIST shares feedback across tasks, then follows ANYmal-D through four linked courses (S1–S4) and shows the hand and arm in action. These are selected demonstrations. The benchmark scores above come from the held-out task catalog.
+[Watch the film (1:50)](https://gist-rl.github.io/#film) or [browse all 21 clips](https://gist-rl.github.io/#clips). The film illustrates how GIST shares feedback across tasks, then shows four complete ANYmal-D courses (S1–S4) side by side, followed by the hand and arm demonstrations. These are selected demonstrations. The benchmark scores above come from the held-out task catalog.
 
 **[ANYmal-D · 13 terrains](https://gist-rl.github.io/#anymal)**
 
