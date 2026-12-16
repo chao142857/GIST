@@ -5,9 +5,9 @@
 Chao Tang · Lijun Liu · Kaihua Tang · Donghua Zhao<sup>†</sup> · Xian-Sheng Hua<br>
 Tongji University, Shanghai, China · <sup>†</sup> Corresponding author
 
-[Paper (arXiv:2612.22333)](https://arxiv.org/abs/2612.22333) · [Project website](https://gist-rl.github.io/) · [Interactive results](https://gist-rl.github.io/#results) · [Evidence](https://gist-rl.github.io/?audit=counts#evidence) · [Simulation clips](https://gist-rl.github.io/#clips)
+[Paper (arXiv:2612.22333)](https://arxiv.org/abs/2612.22333) · [Project website](https://gist-rl.github.io/) · [Interactive results](https://gist-rl.github.io/#results) · [Evidence](https://gist-rl.github.io/?audit=counts#evidence) · [Film](https://gist-rl.github.io/#film) · [Simulation clips](https://gist-rl.github.io/#clips)
 
-[![ANYmal-D climbing stairs and crossing a gap alongside SharpaWave spinning a pen and turning a cube](assets/demos/gallery.webp)](https://gist-rl.github.io/#clips)
+[![Watch GIST in motion. ANYmal-D crosses a narrow beam, SharpaWave turns a cube and Franka assembles a gear.](assets/demos/gallery.webp)](https://gist-rl.github.io/#film)
 
 When a robot learns to cross one gap, what does that tell us about the next gap? **GIST** uses task descriptions and recent outcomes to estimate the probability of success across related tasks, including ones the robot has yet to try. A curriculum can then use those estimates to choose what to practice.
 
@@ -55,7 +55,7 @@ In a separate [counts-only replay](https://gist-rl.github.io/?audit=counts#evide
 
 ## Simulation demos
 
-[Watch all 18 clips](https://gist-rl.github.io/#clips) or open an individual recording below. The hand showcase illustrates separate skills. The benchmark scores above come from the held-out task catalog.
+[Watch the film (1:18)](https://gist-rl.github.io/#film) or [browse all 21 clips](https://gist-rl.github.io/#clips). The film illustrates how GIST shares feedback across tasks, then follows ANYmal-D through four linked courses (S1–S4) and shows the hand and arm in action. These are selected demonstrations. The benchmark scores above come from the held-out task catalog.
 
 **[ANYmal-D · 13 terrains](https://gist-rl.github.io/#anymal)**
 
@@ -64,6 +64,10 @@ In a separate [counts-only replay](https://gist-rl.github.io/?audit=counts#evide
 **[SharpaWave · 5 skills](https://gist-rl.github.io/#dexhand)**
 
 [Pen spinning](https://gist-rl.github.io/assets/clips/dexhand/01.mp4) · [Axial rolling](https://gist-rl.github.io/assets/clips/dexhand/02.mp4) · [Six-face reorientation](https://gist-rl.github.io/assets/clips/dexhand/03.mp4) · [Fingertip spin](https://gist-rl.github.io/assets/clips/dexhand/04.mp4) · [Bottle opening (BC + DAgger)](https://gist-rl.github.io/assets/clips/dexhand/05.mp4)
+
+**[Franka · 3 assembly tasks](https://gist-rl.github.io/#franka)**
+
+[M16 nut threading](https://gist-rl.github.io/assets/clips/franka/01.mp4) · [Peg insertion](https://gist-rl.github.io/assets/clips/franka/02.mp4) · [Gear assembly](https://gist-rl.github.io/assets/clips/franka/03.mp4)
 
 ## Getting started
 
