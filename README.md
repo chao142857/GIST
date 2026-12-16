@@ -55,7 +55,7 @@ In a separate [counts-only replay](https://gist-rl.github.io/?audit=counts#evide
 
 ## Simulation demos
 
-[Watch the film (1:18)](https://gist-rl.github.io/#film) or [browse all 21 clips](https://gist-rl.github.io/#clips). The film illustrates how GIST shares feedback across tasks, then follows ANYmal-D through four linked courses (S1–S4) and shows the hand and arm in action. These are selected demonstrations. The benchmark scores above come from the held-out task catalog.
+[Watch the film (1:34)](https://gist-rl.github.io/#film) or [browse all 21 clips](https://gist-rl.github.io/#clips). The film illustrates how GIST shares feedback across tasks, then follows ANYmal-D through four linked courses (S1–S4) and shows the hand and arm in action. These are selected demonstrations. The benchmark scores above come from the held-out task catalog.
 
 **[ANYmal-D · 13 terrains](https://gist-rl.github.io/#anymal)**
 
